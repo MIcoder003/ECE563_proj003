@@ -1,8 +1,5 @@
 /*
  * main.cc
- *
- * Command-line front end for the out-of-order superscalar simulator:
- *
  *   sim <ROB_SIZE> <IQ_SIZE> <WIDTH> <tracefile>
  */
 

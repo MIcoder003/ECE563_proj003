@@ -1,6 +1,5 @@
 /*
  * sim.cc
- *
  * Implementation of the out-of-order superscalar processor simulator.
  */
 
@@ -8,9 +7,8 @@
 
 #include <cstdlib>
 
-/* ================================================================== */
-/* Instruction                                                        */
-/* ================================================================== */
+/* Instruction */
+
 
 Instruction::Instruction()
     : seq_(0), pc_(0), op_(0), dst_(-1), src1_(-1), src2_(-1), lat_(1),
@@ -112,9 +110,8 @@ void Instruction::print() const
            begin_[S_RT], dur[S_RT]);
 }
 
-/* ================================================================== */
-/* Rename Map Table                                                   */
-/* ================================================================== */
+/* Rename Map Table*/
+
 
 RenameMapTable::RenameMapTable()
 {
@@ -136,9 +133,9 @@ void RenameMapTable::commit(int areg, int rob_idx)
         table_[areg].valid = false;
 }
 
-/* ================================================================== */
-/* Reorder Buffer                                                     */
-/* ================================================================== */
+
+/* Reorder Buffer*/
+
 
 ReorderBuffer::ReorderBuffer(int size)
     : size_(size), head_(0), tail_(0), count_(0)
@@ -177,9 +174,7 @@ void ReorderBuffer::pop_head()
     count_--;
 }
 
-/* ================================================================== */
-/* Pipeline register                                                  */
-/* ================================================================== */
+/* Pipeline register */
 
 PipelineRegister::PipelineRegister(int capacity)
 {
@@ -203,9 +198,7 @@ void PipelineRegister::wakeup(int tag)
         bundle_[k].wakeup(tag);
 }
 
-/* ================================================================== */
-/* Issue Queue                                                        */
-/* ================================================================== */
+/* Issue Queue*/
 
 IssueQueue::IssueQueue(int size) : size_(size)
 {
@@ -238,9 +231,8 @@ void IssueQueue::wakeup(int tag)
         queue_[k].wakeup(tag);
 }
 
-/* ================================================================== */
-/* Execute list                                                       */
-/* ================================================================== */
+/* Execute list*/
+
 
 ExecuteList::ExecuteList(int capacity)
 {
@@ -263,9 +255,8 @@ void ExecuteList::collect_finished(long long cycle,
     list_.swap(still_running);
 }
 
-/* ================================================================== */
-/* Processor                                                          */
-/* ================================================================== */
+/* Processor */
+
 
 Processor::Processor(int rob_size, int iq_size, int width, FILE *trace)
     : rob_size_(rob_size), iq_size_(iq_size), width_(width), trace_(trace),
@@ -296,8 +287,6 @@ void Processor::run()
         Fetch();
     } while (Advance_Cycle());
 }
-
-/* ------------------------------------------------------------------ */
 
 /* Retire up to WIDTH consecutive ready instructions from the ROB head. */
 void Processor::Retire()

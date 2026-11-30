@@ -1,10 +1,6 @@
 /*
  * sim.h
- *
  * Class interfaces for an out-of-order superscalar processor simulator.
- *
- * Pipeline: FE -> DE -> RN -> RR -> DI -> IS -> EX -> WB -> RT
- *
  * Only the dynamic scheduling mechanism is modeled in detail; caches and
  * branch prediction are assumed perfect.
  */
@@ -31,10 +27,7 @@ enum stage_t {
     S_RT,       /* Retire        */
     NUM_STAGES
 };
-
-/* ================================================================== */
-/* Instruction                                                        */
-/* ================================================================== */
+/* Instruction*/
 
 class Instruction {
 public:
@@ -103,9 +96,7 @@ private:
     long long retire_cycle_;      /* cycle in which it commits           */
 };
 
-/* ================================================================== */
-/* Rename Map Table                                                   */
-/* ================================================================== */
+/* Rename Map Table */
 
 class RenameMapTable {
 public:
@@ -169,9 +160,7 @@ private:
     std::vector<entry_t> entry_;
 };
 
-/* ================================================================== */
-/* Pipeline register: a bundle of instructions (DE, RN, RR, DI, WB)   */
-/* ================================================================== */
+/* Pipeline register */
 
 class PipelineRegister {
 public:
@@ -197,9 +186,7 @@ private:
     std::vector<Instruction> bundle_;
 };
 
-/* ================================================================== */
-/* Issue Queue                                                        */
-/* ================================================================== */
+/* Issue Queue */
 
 class IssueQueue {
 public:
@@ -221,9 +208,7 @@ private:
     std::vector<Instruction> queue_;
 };
 
-/* ================================================================== */
-/* Execute stage: the function-unit pipelines                         */
-/* ================================================================== */
+/* Execute stage: the function-unit pipelines*/
 
 class ExecuteList {
 public:
@@ -241,9 +226,7 @@ private:
     std::vector<Instruction> list_;
 };
 
-/* ================================================================== */
-/* The processor itself                                               */
-/* ================================================================== */
+/* The processor*/
 
 class Processor {
 public:
