@@ -49,6 +49,13 @@ public:
     void set_begin(stage_t s, long long c) { begin_[s] = c; }
     long long begin(stage_t s) const       { return begin_[s]; }
 
+    /* The cycle in which the instruction actually commits.  An instruction
+     * enters the Retire stage (i.e. waits ready in the ROB) the cycle after
+     * writeback, but commits only once it reaches the ROB head, so the two
+     * cycles differ whenever an older instruction is still in flight. */
+    void set_retire_cycle(long long c) { retire_cycle_ = c; }
+    long long retire_cycle() const     { return retire_cycle_; }
+
     /* True once both renamed source operands are available. */
     bool ready() const { return src1_rdy_ && src2_rdy_; }
 
@@ -93,6 +100,7 @@ private:
     bool src1_rdy_, src2_rdy_;
 
     long long begin_[NUM_STAGES]; /* first cycle in each pipeline stage  */
+    long long retire_cycle_;      /* cycle in which it commits           */
 };
 
 /* ================================================================== */

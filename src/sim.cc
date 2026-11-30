@@ -15,7 +15,7 @@
 Instruction::Instruction()
     : seq_(0), pc_(0), op_(0), dst_(-1), src1_(-1), src2_(-1), lat_(1),
       rob_idx_(-1), src1_tag_(-1), src2_tag_(-1),
-      src1_rdy_(false), src2_rdy_(false)
+      src1_rdy_(false), src2_rdy_(false), retire_cycle_(0)
 {
     for (int s = 0; s < NUM_STAGES; s++)
         begin_[s] = 0;
@@ -26,7 +26,7 @@ Instruction::Instruction(unsigned long long seq, unsigned long pc,
     : seq_(seq), pc_(pc), op_(op), dst_(dst), src1_(src1), src2_(src2),
       lat_(latency_of(op)),
       rob_idx_(-1), src1_tag_(-1), src2_tag_(-1),
-      src1_rdy_(false), src2_rdy_(false)
+      src1_rdy_(false), src2_rdy_(false), retire_cycle_(0)
 {
     for (int s = 0; s < NUM_STAGES; s++)
         begin_[s] = 0;
@@ -89,10 +89,12 @@ void Instruction::print() const
     long long dur[NUM_STAGES];
 
     /* Time spent in a stage = begin cycle of the next stage - begin cycle
-     * of this stage.  Retire always takes exactly one cycle. */
+     * of this stage.  Writeback is therefore always 1 cycle: the ROB is the
+     * pipeline register feeding Retire, so an instruction waiting there for
+     * in-order commit is already in the Retire stage. */
     for (int s = S_FE; s < S_RT; s++)
         dur[s] = begin_[s + 1] - begin_[s];
-    dur[S_RT] = 1;
+    dur[S_RT] = retire_cycle_ - begin_[S_RT] + 1;
 
     printf("%llu fu{%d} src{%d,%d} dst{%d} "
            "FE{%lld,%lld} DE{%lld,%lld} RN{%lld,%lld} RR{%lld,%lld} "
@@ -307,7 +309,7 @@ void Processor::Retire()
         int          idx  = ROB_.head_index();
         Instruction &inst = ROB_.head_instruction();
 
-        inst.set_begin(S_RT, cycle_);
+        inst.set_retire_cycle(cycle_);
         inst.print();
 
         /* Committing the value to the ARF releases the rename mapping. */
@@ -322,8 +324,12 @@ void Processor::Retire()
 /* Mark every instruction of the writeback bundle ready in the ROB. */
 void Processor::Writeback()
 {
-    for (unsigned k = 0; k < WB_.size(); k++)
+    for (unsigned k = 0; k < WB_.size(); k++) {
+        /* Writeback occupies exactly this cycle; from the next cycle the
+         * instruction waits in the ROB, which is the Retire stage. */
+        WB_[k].set_begin(S_RT, cycle_ + 1);
         ROB_.mark_ready(WB_[k].rob_index(), WB_[k]);
+    }
 
     WB_.clear();
 }
